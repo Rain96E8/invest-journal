@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投资手记 · 每日记录与心得</title>
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --line:#e7e3da; --ink:#242220; --muted:#8b857b;
+    --up:#c8352b; --down:#16865a; --brand:#26383a; --soft:#f2efe8;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px}
+  .mark{width:44px;height:44px;border-radius:13px;background:var(--brand);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;letter-spacing:1px}
+  h1{font-size:22px;margin:0;letter-spacing:1px;font-weight:650}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:12.5px;letter-spacing:.5px}
+  .status{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .badge{background:var(--soft);border-radius:20px;padding:5px 12px;color:#6d6a62}
+  .badge.dirty{background:#fbe9e6;color:var(--up);font-weight:600}
+  button{font:inherit;cursor:pointer;border-radius:9px;transition:.15s}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .btn{border:1px solid var(--brand);background:var(--brand);color:#fff;padding:9px 18px;font-size:13.5px}
+  .btn:hover:not(:disabled){opacity:.88}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover:not(:disabled){background:var(--soft)}
+  .btn.small{padding:5px 11px;font-size:12.5px}
+  .btn.danger{background:transparent;color:var(--up);border-color:#eecfca}
+  .notice{background:#fff;border:1px solid var(--line);border-left:3px solid var(--brand);
+    border-radius:12px;padding:13px 16px;margin-bottom:16px;font-size:13px;color:#5d594f}
+  .notice b{color:var(--ink)}
+  details.help{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 18px;margin-bottom:16px;font-size:13.5px;color:#4a4741}
+  details.help summary{cursor:pointer;font-weight:650;color:var(--ink);font-size:14px}
+  details.help ol{margin:12px 0 0;padding-left:20px}
+  details.help li{margin:6px 0}
+  code{background:var(--soft);border-radius:5px;padding:2px 6px;font-size:12.5px;
+    font-family:Consolas,"Courier New",monospace;word-break:break-all}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stat .k{font-size:12px;color:var(--muted);letter-spacing:.5px}
+  .stat .v{font-size:23px;font-weight:650;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .stat .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .panel-head h2{font-size:15px;margin:0;font-weight:650;letter-spacing:.5px}
+  .panel-head span{font-size:12px;color:var(--muted)}
+  .chart svg{width:100%;height:auto;display:block}
+  .chart{margin-bottom:18px}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:26px 10px;background:var(--soft);border-radius:10px}
+  form .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+  input,select,textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:#fcfbf9;
+    border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:#a9b8b6;background:#fff}
+  textarea{resize:vertical;min-height:110px;line-height:1.7}
+  .field-full{grid-column:1/-1}
+  .form-actions{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .hint{font-size:12px;color:var(--muted)}
+  .filters{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .tag{display:inline-block;font-size:11.5px;color:#6d6a62;background:var(--soft);border-radius:20px;padding:3px 10px}
+  .chip{font-size:12px;border:1px solid var(--line);background:#fff;color:var(--muted);padding:4px 11px}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .entry{display:flex;gap:16px;padding:18px 0;border-top:1px dashed var(--line)}
+  .entry:first-child{border-top:none;padding-top:4px}
+  .entry-date{flex:0 0 58px;text-align:center;color:var(--muted)}
+  .entry-date .d{display:block;font-size:19px;font-weight:650;color:var(--ink);line-height:1.2}
+  .entry-date .y{font-size:11px}
+  .entry-body{flex:1;min-width:0}
+  .entry-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .entry-top h3{margin:0;font-size:15.5px;font-weight:650}
+  .pnl{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+  .meta span{font-size:11.5px;color:#6d6a62;background:var(--soft);border-radius:6px;padding:2px 8px}
+  .note{margin:10px 0 0;font-size:13.5px;color:#4a4741;white-space:pre-wrap;word-break:break-word}
+  .entry-tags{margin-top:9px}
+  .entry-actions{display:flex;gap:8px;margin-top:11px}
+  footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:28px;line-height:1.9}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;
+    background:var(--brand);color:#fff;padding:11px 20px;border-radius:10px;font-size:13.5px;
+    box-shadow:0 8px 24px rgba(0,0,0,.16);pointer-events:none;transition:.25s;z-index:99;max-width:88vw;text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.err{background:#a8322a}
+  @media (max-width:720px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    form .grid{grid-template-columns:repeat(2,1fr)}
+    .panel{padding:16px}
+    .wrap{padding:20px 14px 48px}
+  }
+  @media (max-width:420px){ form .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark">投</div>
+      <div>
+        <h1>投资手记</h1>
+        <p>每日记录 · 复盘 · 沉淀</p>
+      </div>
+    </div>
+    <div class="status">
+      <span class="badge" id="dirty-badge">静态站点 · 无需数据库</span>
+      <button class="btn small" id="btn-download">下载 entries.json</button>
+    </div>
+  </header>
+
+  <div class="notice">
+    <b>本站是纯静态页面</b>，记录存放在仓库的 <code>data/entries.json</code> 里。在页面上新增、编辑、删除后，
+    需点右上角「下载 entries.json」覆盖该文件并提交到 GitHub，公开页面才会更新。
+  </div>
+
+  <details class="help">
+    <summary>怎么开始记录 / 怎么发布到 GitHub Pages</summary>
+    <ol>
+      <li>在 GitHub 新建一个公开仓库，把本项目推送上去（<code>git remote add origin …</code> / <code>git push -u origin main</code>）。</li>
+      <li>仓库 Settings → Pages → Build and deployment 选 <b>Deploy from a branch</b>，分支 <code>main</code>、目录 <code>/ (root)</code>，保存后得到在线地址。</li>
+      <li>每天记录：在本页填写表单 →「加入记录」→「下载 entries.json」→ 用下载的文件覆盖 <code>data/entries.json</code> → <code>git add data/entries.json &amp;&amp; git commit -m "记录 2026-12-21" &amp;&amp; git push</code>。</li>
+      <li>也可以直接在 GitHub 网页打开 <code>data/entries.json</code> 编辑提交；表单下方「复制这条记录的 JSON」可生成一条待粘贴的内容。</li>
+      <li>提交后若页面没变化，稍等 Pages 构建完成并强制刷新（Ctrl + F5）。公开仓库里的数据任何人可见，请勿填写敏感账号信息。</li>
+    </ol>
+  </details>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>累计收益曲线</h2><span>按录入的当日盈亏累加 · 人民币</span></div>
+    <div class="chart" id="cum-chart"></div>
+    <div class="panel-head"><h2>月度盈亏</h2><span>盈利为红、亏损为绿</span></div>
+    <div class="chart" id="month-chart"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2 id="editor-title">写下今天</h2>
+      <button class="btn ghost small" id="btn-cancel-edit" hidden>取消编辑</button>
+    </div>
+    <form id="entry-form">
+      <div class="grid">
+        <div><label for="f-date">日期 *</label><input type="date" id="f-date" required></div>
+        <div><label for="f-title">一句话标题 *</label><input type="text" id="f-title" maxlength="80" placeholder="例：减仓科技，守住利润" required></div>
+        <div><label for="f-symbol">标的 / 品种</label><input type="text" id="f-symbol" maxlength="60" placeholder="例：沪深300ETF"></div>
+        <div><label for="f-action">操作</label>
+          <select id="f-action">
+            <option value="">未填写</option><option>买入</option><option>卖出</option>
+            <option>加仓</option><option>减仓</option><option>持有</option><option>观望</option><option>其他</option>
+          </select></div>
+        <div><label for="f-pnl">当日盈亏（¥，亏损填负数）</label><input type="number" id="f-pnl" step="0.01" placeholder="0.00"></div>
+        <div><label for="f-asset">当日总资产（¥）</label><input type="number" id="f-asset" step="0.01" placeholder="选填"></div>
+        <div><label for="f-mood">心态</label>
+          <select id="f-mood">
+            <option value="">未填写</option><option>平静</option><option>兴奋</option>
+            <option>贪婪</option><option>恐惧</option><option>犹豫</option><option>焦虑</option>
+          </select></div>
+        <div><label for="f-tags">标签（逗号分隔）</label><input type="text" id="f-tags" maxlength="120" placeholder="复盘,纪律,仓位"></div>
+        <div class="field-full"><label for="f-note">投资心得 / 复盘</label>
+          <textarea id="f-note" placeholder="今天为什么这么做？依据是什么？哪里做对了、哪里是情绪驱动？"></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit" id="btn-save">加入记录</button>
+        <button class="btn ghost" type="button" id="btn-copy">复制这条记录的 JSON</button>
+        <button class="btn ghost" type="button" id="btn-reset">清空</button>
+        <span class="hint">改动仅在本页生效，导出并提交后才会公开</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>记录时间线</h2><span id="count-note"></span></div>
+    <div class="filters">
+      <input type="search" id="search" placeholder="搜索标题、心得、标的、标签…">
+      <div class="chips" id="tag-filters"></div>
+    </div>
+    <div id="entries"></div>
+  </section>
+
+  <footer>
+    数据以 JSON 文件保存在本仓库，公开页面为只读浏览。<br>
+    本页仅用于个人记录与复盘，不构成任何投资建议。
+  </footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var entries = [];
+  var editingId = null;
+  var activeTag = '';
+  var dirty = false;
+  var toastTimer = null;
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(n) {
+    return '¥' + Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function signed(n) { var v = Number(n || 0); return (v > 0 ? '+' : '') + money(v); }
+  function cls(n) { var v = Number(n || 0); return v > 0 ? 'up' : (v < 0 ? 'down' : 'flat'); }
+  function toast(msg, isErr) {
+    var t = el('toast');
+    t.textContent = msg;
+    t.className = 'show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = ''; }, 3800);
+  }
+  function normalize(r) {
+    return {
+      id: r.id,
+      trade_date: String(r.trade_date || '').slice(0, 10),
+      title: r.title || '',
+      symbol: r.symbol || '',
+      action: r.action || '',
+      pnl: Number(r.pnl || 0),
+      total_asset: r.total_asset == null || r.total_asset === '' ? null : Number(r.total_asset),
+      mood: r.mood || '',
+      note: r.note || '',
+      tags: Array.isArray(r.tags) ? r.tags : []
+    };
+  }
+  function markDirty() {
+    dirty = true;
+    var b = el('dirty-badge');
+    b.textContent = '有未导出的改动';
+    b.className = 'badge dirty';
+  }
+  function clearDirty() {
+    dirty = false;
+    var b = el('dirty-badge');
+    b.textContent = '静态站点 · 无需数据库';
+    b.className = 'badge';
+  }
+
+  async function boot() {
+    try {
+      var r = await fetch('data/entries.json', { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var j = await r.json();
+      entries = Array.isArray(j) ? j.map(normalize) : [];
+    } catch (e) {
+      el('entries').innerHTML = '<div class="empty">读取 data/entries.json 失败，请确认文件存在且 Pages 已构建完成，然后强制刷新。</div>';
+      renderAll();
+      return;
+    }
+    renderAll();
+  }
+
+  function computeStats(list) {
+    var asc = list.slice().sort(function (a, b) { return a.trade_date.localeCompare(b.trade_date); });
+    var cum = 0;
+    var cumSeries = asc.map(function (r) { cum += r.pnl; return { date: r.trade_date, value: cum }; });
+    var byDay = {}, byMonth = {};
+    list.forEach(function (r) {
+      byDay[r.trade_date] = (byDay[r.trade_date] || 0) + r.pnl;
+      var m = r.trade_date.slice(0, 7);
+      byMonth[m] = (byMonth[m] || 0) + r.pnl;
+    });
+    var vals = Object.keys(byDay).map(function (k) { return byDay[k]; });
+    var nonzero = vals.filter(function (v) { return v !== 0; });
+    var wins = nonzero.filter(function (v) { return v > 0; });
+    var latestAsset = null;
+    var desc = list.slice().sort(function (a, b) { return b.trade_date.localeCompare(a.trade_date); });
+    for (var i = 0; i < desc.length; i++) {
+      if (desc[i].total_asset !== null) { latestAsset = desc[i].total_asset; break; }
+    }
+    var monthly = Object.keys(byMonth).sort().slice(-12).map(function (m) {
+      return { month: m, value: byMonth[m] };
+    });
+    return {
+      total: cum, days: vals.length,
+      winRate: nonzero.length ? Math.round(wins.length / nonzero.length * 100) : 0,
+      latestAsset: latestAsset, cumSeries: cumSeries, monthly: monthly
+    };
+  }
+
+  function emptyChart(text) { return '<div class="empty">' + esc(text) + '</div>'; }
+  function svgLine(series) {
+    if (!series.length) return emptyChart('写下第一条记录后，这里会出现累计收益曲线');
+    var W = 640, H = 200, pad = 34;
+    var vals = series.map(function (s) { return s.value; });
+    var min = Math.min.apply(null, [0].concat(vals));
+    var max = Math.max.apply(null, [0].concat(vals));
+    if (max === min) max = min + 1;
+    function X(i) { return series.length === 1 ? W / 2 : pad + i * (W - 2 * pad) / (series.length - 1); }
+    function Y(v) { return H - pad - (v - min) / (max - min) * (H - 2 * pad); }
+    var pts = series.map(function (s, i) { return X(i).toFixed(1) + ',' + Y(s.value).toFixed(1); }).join(' ');
+    var last = series[series.length - 1];
+    var color = last.value >= 0 ? '#c8352b' : '#16865a';
+    var zeroY = Y(0).toFixed(1);
+    var area = 'M' + X(0).toFixed(1) + ',' + zeroY + ' L' + pts.replace(/ /g, ' L') + ' L' + X(series.length - 1).toFixed(1) + ',' + zeroY + ' Z';
+    var grid = '';
+    [0, 0.5, 1].forEach(function (f) {
+      var y = (pad + f * (H - 2 * pad)).toFixed(1);
+      grid += '<line x1="' + pad + '" y1="' + y + '" x2="' + (W - pad) + '" y2="' + y + '" stroke="#ece8df" stroke-width="1"/>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="累计收益曲线">' + grid +
+      '<line x1="' + pad + '" y1="' + zeroY + '" x2="' + (W - pad) + '" y2="' + zeroY + '" stroke="#d8d3c8" stroke-dasharray="4 4"/>' +
+      '<path d="' + area + '" fill="' + color + '" opacity="0.08"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + X(series.length - 1).toFixed(1) + '" cy="' + Y(last.value).toFixed(1) + '" r="4" fill="' + color + '"/>' +
+      '<text x="' + pad + '" y="' + (H - 8) + '" font-size="11" fill="#8b857b">' + esc(series[0].date) + '</text>' +
+      '<text x="' + (W - pad) + '" y="' + (H - 8) + '" font-size="11" fill="#8b857b" text-anchor="end">' + esc(last.date) + '</text>' +
+      '<text x="' + (W - pad) + '" y="' + (pad - 10) + '" font-size="12" font-weight="600" fill="' + color + '" text-anchor="end">' + esc(signed(last.value)) + '</text>' +
+      '</svg>';
+  }
+  function svgBars(monthly) {
+    if (!monthly.length) return emptyChart('写下第一条记录后，这里会出现月度盈亏柱状图');
+    var W = 640, H = 200, pad = 30, zeroY = H / 2;
+    var max = Math.max.apply(null, [1].concat(monthly.map(function (m) { return Math.abs(m.value); })));
+    var bw = (W - 2 * pad) / monthly.length;
+    var bars = '';
+    monthly.forEach(function (m, i) {
+      var h = Math.abs(m.value) / max * (H / 2 - pad);
+      var x = pad + i * bw + bw * 0.2;
+      var y = m.value >= 0 ? zeroY - h : zeroY;
+      var c = m.value >= 0 ? '#c8352b' : '#16865a';
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw * 0.6).toFixed(1) +
+        '" height="' + Math.max(h, 1).toFixed(1) + '" rx="3" fill="' + c + '" opacity="0.85"><title>' + esc(m.month + ' ' + signed(m.value)) + '</title></rect>';
+      bars += '<text x="' + (pad + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" font-size="10.5" fill="#8b857b" text-anchor="middle">' + esc(m.month.slice(5)) + '月</text>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="月度盈亏">' +
+      '<line x1="' + pad + '" y1="' + zeroY + '" x2="' + (W - pad) + '" y2="' + zeroY + '" stroke="#d8d3c8"/>' + bars + '</svg>';
+  }
+
+  function renderStats(s) {
+    el('stats').innerHTML =
+      '<div class="stat"><div class="k">累计盈亏</div><div class="v ' + cls(s.total) + '">' + esc(signed(s.total)) + '</div><div class="s">全部记录当日盈亏之和</div></div>' +
+      '<div class="stat"><div class="k">记录天数</div><div class="v">' + s.days + '</div><div class="s">有记录的自然日</div></div>' +
+      '<div class="stat"><div class="k">盈利天数占比</div><div class="v">' + s.winRate + '%</div><div class="s">不含盈亏为 0 的日子</div></div>' +
+      '<div class="stat"><div class="k">最新总资产</div><div class="v">' + (s.latestAsset === null ? '—' : esc(money(s.latestAsset))) + '</div><div class="s">最近一条填写的资产</div></div>';
+    el('cum-chart').innerHTML = svgLine(s.cumSeries);
+    el('month-chart').innerHTML = svgBars(s.monthly);
+  }
+
+  function renderTagFilters() {
+    var all = {};
+    entries.forEach(function (r) { r.tags.forEach(function (t) { if (t) all[t] = true; }); });
+    var tags = Object.keys(all).sort();
+    el('tag-filters').innerHTML = tags.length
+      ? '<button class="chip' + (activeTag === '' ? ' on' : '') + '" data-tag="">全部</button>' +
+        tags.map(function (t) { return '<button class="chip' + (activeTag === t ? ' on' : '') + '" data-tag="' + esc(t) + '">#' + esc(t) + '</button>'; }).join('')
+      : '';
+  }
+
+  function renderEntries() {
+    var q = el('search').value.trim().toLowerCase();
+    var list = entries.filter(function (r) {
+      if (activeTag && r.tags.indexOf(activeTag) === -1) return false;
+      if (!q) return true;
+      return [r.title, r.note, r.symbol, r.action, r.mood].concat(r.tags).join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+    list.sort(function (a, b) { return b.trade_date.localeCompare(a.trade_date); });
+    el('count-note').textContent = '共 ' + entries.length + ' 条' + (list.length !== entries.length ? '，筛选出 ' + list.length + ' 条' : '');
+    if (!list.length) {
+      el('entries').innerHTML = entries.length
+        ? '<div class="empty">没有匹配的记录，换个关键词或标签试试。</div>'
+        : '<div class="empty">还没有记录。填写上方表单加入第一条，导出并提交后曲线与时间线会自动生成。</div>';
+      return;
+    }
+    el('entries').innerHTML = list.map(function (r) {
+      var meta = [];
+      if (r.symbol) meta.push(esc(r.symbol));
+      if (r.action) meta.push(esc(r.action));
+      if (r.total_asset !== null) meta.push('资产 ' + esc(money(r.total_asset)));
+      if (r.mood) meta.push('心态 ' + esc(r.mood));
+      var tags = r.tags.length ? '<div class="entry-tags">' + r.tags.map(function (t) {
+        return '<span class="tag">#' + esc(t) + '</span> ';
+      }).join('') + '</div>' : '';
+      return '<article class="entry"><div class="entry-date"><span class="d">' + esc(r.trade_date.slice(5)) +
+        '</span><span class="y">' + esc(r.trade_date.slice(0, 4)) + '</span></div>' +
+        '<div class="entry-body"><div class="entry-top"><h3>' + esc(r.title) + '</h3>' +
+        '<span class="pnl ' + cls(r.pnl) + '">' + esc(signed(r.pnl)) + '</span></div>' +
+        (meta.length ? '<div class="meta">' + meta.map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div>' : '') +
+        (r.note ? '<p class="note">' + esc(r.note) + '</p>' : '') + tags +
+        '<div class="entry-actions"><button class="btn ghost small" data-act="edit" data-id="' + esc(r.id) + '">编辑</button>' +
+        '<button class="btn danger small" data-act="del" data-id="' + esc(r.id) + '">删除</button></div></div></article>';
+    }).join('');
+  }
+
+  function renderAll() {
+    renderStats(computeStats(entries));
+    renderTagFilters();
+    renderEntries();
+  }
+
+  /* ---------- 表单与导出 ---------- */
+  function resetForm() {
+    el('entry-form').reset();
+    el('f-date').value = new Date().toISOString().slice(0, 10);
+    editingId = null;
+    el('editor-title').textContent = '写下今天';
+    el('btn-save').textContent = '加入记录';
+    el('btn-cancel-edit').hidden = true;
+  }
+  function fillForm(r) {
+    el('f-date').value = r.trade_date;
+    el('f-title').value = r.title;
+    el('f-symbol').value = r.symbol;
+    el('f-action').value = r.action;
+    el('f-pnl').value = r.pnl;
+    el('f-asset').value = r.total_asset === null ? '' : r.total_asset;
+    el('f-mood').value = r.mood;
+    el('f-tags').value = r.tags.join(',');
+    el('f-note').value = r.note;
+    editingId = r.id;
+    el('editor-title').textContent = '编辑这条记录';
+    el('btn-save').textContent = '更新记录';
+    el('btn-cancel-edit').hidden = false;
+    el('entry-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function formObject() {
+    return {
+      id: editingId === null ? Date.now() : editingId,
+      trade_date: el('f-date').value,
+      title: el('f-title').value.trim(),
+      symbol: el('f-symbol').value.trim() || null,
+      action: el('f-action').value || null,
+      pnl: el('f-pnl').value === '' ? 0 : Number(el('f-pnl').value),
+      total_asset: el('f-asset').value === '' ? null : Number(el('f-asset').value),
+      mood: el('f-mood').value || null,
+      note: el('f-note').value.trim() || null,
+      tags: el('f-tags').value.split(/[,，]/).map(function (t) { return t.trim(); }).filter(Boolean)
+    };
+  }
+  function exportPayload() {
+    return entries.map(function (r) {
+      return {
+        id: r.id, trade_date: r.trade_date, title: r.title,
+        symbol: r.symbol || null, action: r.action || null,
+        pnl: r.pnl, total_asset: r.total_asset,
+        mood: r.mood || null, note: r.note || null, tags: r.tags
+      };
+    });
+  }
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!el('f-date').value || !el('f-title').value.trim()) { toast('日期和标题是必填项', true); return; }
+    var obj = normalize(formObject());
+    if (editingId !== null) {
+      var found = false;
+      entries = entries.map(function (r) {
+        if (String(r.id) === String(editingId)) { found = true; return obj; }
+        return r;
+      });
+      if (!found) { toast('未找到要更新的记录', true); return; }
+      toast('已在本页更新，请下载 entries.json 并提交');
+    } else {
+      entries.push(obj);
+      toast('已加入本页，请下载 entries.json 并提交');
+    }
+    markDirty();
+    resetForm();
+    renderAll();
+  }
+  function handleDelete(id) {
+    if (!confirm('确定删除这条记录吗？删除后需导出并提交才会在公开页面生效。')) return;
+    var before = entries.length;
+    entries = entries.filter(function (r) { return String(r.id) !== String(id); });
+    if (entries.length === before) { toast('未找到该记录', true); return; }
+    if (String(editingId) === String(id)) resetForm();
+    markDirty();
+    renderAll();
+    toast('已在本页删除，请下载 entries.json 并提交');
+  }
+  function downloadJSON() {
+    var text = JSON.stringify(exportPayload(), null, 2) + '\n';
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'entries.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    clearDirty();
+    toast('已下载，覆盖 data/entries.json 后提交到仓库');
+  }
+  function copyOne() {
+    var text = JSON.stringify(formObject(), null, 2);
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('已复制这条记录的 JSON'); }
+      catch (err) { toast('复制失败，请手动选择文本', true); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('已复制这条记录的 JSON'); }, fallback);
+    } else { fallback(); }
+  }
+
+  el('entry-form').addEventListener('submit', handleSubmit);
+  el('btn-reset').addEventListener('click', resetForm);
+  el('btn-cancel-edit').addEventListener('click', resetForm);
+  el('btn-download').addEventListener('click', downloadJSON);
+  el('btn-copy').addEventListener('click', copyOne);
+  el('search').addEventListener('input', renderEntries);
+  el('tag-filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tag]');
+    if (!b) return;
+    activeTag = b.getAttribute('data-tag');
+    renderTagFilters();
+    renderEntries();
+  });
+  el('entries').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var id = b.getAttribute('data-id');
+    if (b.getAttribute('data-act') === 'edit') {
+      var row = entries.filter(function (r) { return String(r.id) === String(id); })[0];
+      if (row) fillForm(row);
+    } else {
+      handleDelete(id);
+    }
+  });
+
+  resetForm();
+  boot();
+})();
+</script>
+</body>
+</html>
