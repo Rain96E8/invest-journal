@@ -89,6 +89,26 @@
     box-shadow:0 8px 24px rgba(0,0,0,.16);pointer-events:none;transition:.25s;z-index:99;max-width:88vw;text-align:center}
   #toast.show{opacity:1;transform:translate(-50%,0)}
   #toast.err{background:#a8322a}
+  .btn.sync{background:#1f6f52;border-color:#1f6f52}
+  .btn.sync:hover:not(:disabled){opacity:.88}
+  .badge.ok{background:#e6f3ec;color:#1f6f52;font-weight:600}
+  .badge.busy{background:#fdf3e2;color:#9a6b1f;font-weight:600}
+  .modal-mask{position:fixed;inset:0;background:rgba(30,28,24,.42);display:flex;
+    align-items:center;justify-content:center;padding:18px;z-index:100}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    width:100%;max-width:540px;max-height:90vh;overflow:auto;padding:22px 24px}
+  .modal h2{font-size:16px;margin:0 0 4px;font-weight:650}
+  .modal .sub{font-size:12.5px;color:var(--muted);margin:0 0 18px}
+  .modal .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modal .field-full{grid-column:1/-1}
+  .modal label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+  .modal .tip{background:var(--soft);border-radius:10px;padding:11px 13px;font-size:12.5px;color:#5d594f;margin:16px 0;line-height:1.75}
+  .modal-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:18px}
+  .modal .msg{font-size:12.5px;margin-top:12px;line-height:1.6;min-height:1.6em}
+  .modal .msg.err{color:var(--up)}
+  .modal .msg.ok{color:#1f6f52}
+  .token-row{display:flex;gap:8px}
+  .token-row input{flex:1;min-width:0}
   @media (max-width:720px){
     .stats{grid-template-columns:repeat(2,1fr)}
     form .grid{grid-template-columns:repeat(2,1fr)}
@@ -109,24 +129,28 @@
       </div>
     </div>
     <div class="status">
-      <span class="badge" id="dirty-badge">静态站点 · 无需数据库</span>
-      <button class="btn small" id="btn-download">下载 entries.json</button>
+      <span class="badge" id="dirty-badge">正在读取…</span>
+      <button class="btn ghost small" id="btn-settings">同步设置</button>
+      <button class="btn small sync" id="btn-push">保存到 GitHub</button>
+      <button class="btn ghost small" id="btn-download">下载 JSON</button>
     </div>
   </header>
 
   <div class="notice">
-    <b>本站是纯静态页面</b>，记录存放在仓库的 <code>data/entries.json</code> 里。在页面上新增、编辑、删除后，
-    需点右上角「下载 entries.json」覆盖该文件并提交到 GitHub，公开页面才会更新。
+    <b>本站是纯静态页面</b>，记录存放在仓库的 <code>data/entries.json</code>。填表 →「保存到 GitHub」即可自动提交，
+    Pages 约一分钟后更新。首次使用先点「同步设置」填仓库信息和访问令牌。
   </div>
 
   <details class="help">
-    <summary>怎么开始记录 / 怎么发布到 GitHub Pages</summary>
+    <summary>首次配置 / 每天怎么用 / 安全说明</summary>
     <ol>
-      <li>在 GitHub 新建一个公开仓库，把本项目推送上去（<code>git remote add origin …</code> / <code>git push -u origin main</code>）。</li>
-      <li>仓库 Settings → Pages → Build and deployment 选 <b>Deploy from a branch</b>，分支 <code>main</code>、目录 <code>/ (root)</code>，保存后得到在线地址。</li>
-      <li>每天记录：在本页填写表单 →「加入记录」→「下载 entries.json」→ 用下载的文件覆盖 <code>data/entries.json</code> → <code>git add data/entries.json &amp;&amp; git commit -m "记录 2026-12-21" &amp;&amp; git push</code>。</li>
-      <li>也可以直接在 GitHub 网页打开 <code>data/entries.json</code> 编辑提交；表单下方「复制这条记录的 JSON」可生成一条待粘贴的内容。</li>
-      <li>提交后若页面没变化，稍等 Pages 构建完成并强制刷新（Ctrl + F5）。公开仓库里的数据任何人可见，请勿填写敏感账号信息。</li>
+      <li>把本项目推送到公开仓库，仓库 Settings → Pages → <b>Deploy from a branch</b>，分支 <code>main</code>、目录 <code>/ (root)</code>。</li>
+      <li>创建<b>细粒度访问令牌</b>：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token。<b>Repository access</b> 选 <code>Only select repositories</code> 并选中本站仓库；<b>Permissions → Repository permissions → Contents</b> 设为 <code>Read and write</code>（Metadata 会自动是 Read-only）。生成后立刻复制，令牌只显示一次。</li>
+      <li>点右上角「同步设置」：填所有者、仓库名、分支、文件路径和令牌 →「保存设置」→「测试连接」看到「连接正常」即可。</li>
+      <li>每天记录：填表 →「加入记录」→「保存到 GitHub」。页面会用 GitHub API 直接更新 <code>data/entries.json</code> 并自动 commit，不用 git、不用下载文件、不用开编辑器。</li>
+      <li>换设备或在别处改过数据：打开「同步设置」→「拉取远端最新」，避免覆盖别人的提交。保存时若远端已有新提交，页面也会拦截并提示先拉取。</li>
+      <li><b>安全边界</b>：令牌只存在当前浏览器的 localStorage，<b>不写进仓库、不写进页面文件</b>，别人打开公开链接拿不到它；但页面本身是公开的，不要在公共电脑保存凭据，泄露后请立刻在 GitHub 撤销（revoke）。公开仓库里的数据任何人可见，请勿填写敏感账号信息。</li>
+      <li>兜底方式仍然可用：「下载 JSON」、GitHub 网页直接编辑、或 <code>git push</code>。提交后若页面没变化，稍等 Pages 构建并强制刷新（Ctrl + F5）。</li>
     </ol>
   </details>
 
@@ -169,7 +193,7 @@
         <button class="btn" type="submit" id="btn-save">加入记录</button>
         <button class="btn ghost" type="button" id="btn-copy">复制这条记录的 JSON</button>
         <button class="btn ghost" type="button" id="btn-reset">清空</button>
-        <span class="hint">改动仅在本页生效，导出并提交后才会公开</span>
+        <span class="hint">改动先在本页生效，点右上角「保存到 GitHub」才会公开</span>
       </div>
     </form>
   </section>
@@ -184,9 +208,41 @@
   </section>
 
   <footer>
-    数据以 JSON 文件保存在本仓库，公开页面为只读浏览。<br>
+    数据以 JSON 文件保存在本仓库，写入通过 GitHub API 完成，令牌仅存于本机浏览器。<br>
     本页仅用于个人记录与复盘，不构成任何投资建议。
   </footer>
+</div>
+
+<div class="modal-mask" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title">GitHub 同步设置</h2>
+    <p class="sub">令牌只保存在当前浏览器，不会写进仓库或页面文件。</p>
+    <div class="grid">
+      <div><label for="cfg-owner">仓库所有者</label><input type="text" id="cfg-owner" placeholder="例：Rain96E8" autocomplete="off"></div>
+      <div><label for="cfg-repo">仓库名</label><input type="text" id="cfg-repo" placeholder="例：invest-journal" autocomplete="off"></div>
+      <div><label for="cfg-branch">分支</label><input type="text" id="cfg-branch" placeholder="main" autocomplete="off"></div>
+      <div><label for="cfg-path">数据文件路径</label><input type="text" id="cfg-path" placeholder="data/entries.json" autocomplete="off"></div>
+      <div class="field-full"><label for="cfg-token">细粒度访问令牌（Fine-grained PAT）</label>
+        <div class="token-row">
+          <input type="password" id="cfg-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+          <button class="btn ghost small" type="button" id="btn-token-toggle">显示</button>
+        </div>
+      </div>
+    </div>
+    <div class="tip">
+      令牌创建：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens。
+      <b>Repository access</b> 只选本站仓库；<b>Contents</b> 权限设为 <code>Read and write</code>。
+      权限越小越好，令牌只显示一次；撤销也在同一页面。
+    </div>
+    <div class="msg" id="modal-msg"></div>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="btn-cfg-save">保存设置</button>
+      <button class="btn ghost" type="button" id="btn-test">测试连接</button>
+      <button class="btn ghost" type="button" id="btn-pull">拉取远端最新</button>
+      <button class="btn danger" type="button" id="btn-cfg-clear">清除凭据</button>
+      <button class="btn ghost" type="button" id="btn-cfg-close">关闭</button>
+    </div>
+  </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -199,6 +255,10 @@
   var activeTag = '';
   var dirty = false;
   var toastTimer = null;
+  var CFG_KEY = 'ij_github_sync_v1';
+  var cfg = null;
+  var baseSha = null;
+  var syncing = false;
 
   function el(id) { return document.getElementById(id); }
   function esc(s) {
@@ -232,31 +292,198 @@
       tags: Array.isArray(r.tags) ? r.tags : []
     };
   }
-  function markDirty() {
-    dirty = true;
-    var b = el('dirty-badge');
-    b.textContent = '有未导出的改动';
-    b.className = 'badge dirty';
+  function markDirty() { dirty = true; updateSyncUI(); }
+  function clearDirty() { dirty = false; updateSyncUI(); }
+
+  /* ---------- 极简 CMS：GitHub API 同步 ---------- */
+  function loadCfg() {
+    try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { return null; }
   }
-  function clearDirty() {
-    dirty = false;
-    var b = el('dirty-badge');
-    b.textContent = '静态站点 · 无需数据库';
-    b.className = 'badge';
+  function apiBase(c) {
+    return 'https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' +
+      encodeURIComponent(c.repo) + '/contents/' + c.path.split('/').map(encodeURIComponent).join('/');
+  }
+  function apiHeaders(c, withBody) {
+    var h = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + c.token };
+    if (withBody) h['Content-Type'] = 'application/json';
+    return h;
+  }
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64decode(s) {
+    var bin = atob(String(s || '').replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function ghError(r, j) {
+    var m = (j && j.message) || '';
+    if (r.status === 401) return '令牌无效或已过期（401），请重新生成';
+    if (r.status === 403) return '没有权限或触发限流（403），请检查令牌的 Contents 读写权限';
+    if (r.status === 404) return '找不到仓库、分支或文件（404），请核对所有者 / 仓库名 / 分支 / 路径';
+    if (r.status === 409) return '远端文件已被改动（409），请先「拉取远端最新」再保存';
+    if (r.status === 422) return '提交被拒绝（422）：' + m;
+    return 'GitHub 返回 HTTP ' + r.status + (m ? '：' + m : '');
+  }
+  async function ghGet(c) {
+    var r = await fetch(apiBase(c) + '?ref=' + encodeURIComponent(c.branch) + '&t=' + Date.now(),
+      { headers: apiHeaders(c), cache: 'no-store' });
+    var j = await r.json().catch(function () { return null; });
+    if (r.status === 404) return { sha: null, entries: [] };
+    if (!r.ok) throw new Error(ghError(r, j));
+    var list;
+    try { list = JSON.parse(b64decode(j.content)); } catch (e) { throw new Error('远端文件内容不是合法 JSON'); }
+    if (!Array.isArray(list)) throw new Error('远端文件内容不是数组');
+    return { sha: j.sha, entries: list };
+  }
+  function updateSyncUI() {
+    var b = el('dirty-badge'), push = el('btn-push');
+    if (syncing) { b.textContent = '正在同步…'; b.className = 'badge busy'; push.disabled = true; return; }
+    push.disabled = false;
+    if (!cfg || !cfg.token) {
+      b.textContent = dirty ? '有未保存的改动 · 未配置同步' : '未配置 GitHub 同步';
+      b.className = 'badge' + (dirty ? ' dirty' : '');
+    } else if (dirty) {
+      b.textContent = '有未保存的改动'; b.className = 'badge dirty';
+    } else {
+      b.textContent = '已同步 · ' + cfg.owner + '/' + cfg.repo; b.className = 'badge ok';
+    }
+  }
+
+  function setModalMsg(msg, kind) {
+    var m = el('modal-msg');
+    m.textContent = msg || '';
+    m.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+  function readCfgForm() {
+    return {
+      owner: el('cfg-owner').value.trim(),
+      repo: el('cfg-repo').value.trim(),
+      branch: el('cfg-branch').value.trim() || 'main',
+      path: (el('cfg-path').value.trim() || 'data/entries.json').replace(/^\/+/, ''),
+      token: el('cfg-token').value.trim()
+    };
+  }
+  function openModal() {
+    var c = cfg || { owner: '', repo: '', branch: 'main', path: 'data/entries.json', token: '' };
+    el('cfg-owner').value = c.owner || '';
+    el('cfg-repo').value = c.repo || '';
+    el('cfg-branch').value = c.branch || 'main';
+    el('cfg-path').value = c.path || 'data/entries.json';
+    el('cfg-token').value = c.token || '';
+    el('cfg-token').type = 'password';
+    el('btn-token-toggle').textContent = '显示';
+    setModalMsg('', '');
+    el('modal').hidden = false;
+  }
+  function closeModal() { el('modal').hidden = true; }
+  function saveCfg() {
+    var c = readCfgForm();
+    if (!c.owner || !c.repo || !c.token) { setModalMsg('所有者、仓库名和令牌都不能为空。', 'err'); return; }
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
+    catch (e) { setModalMsg('浏览器不允许本地存储，无法记住设置。', 'err'); return; }
+    cfg = c;
+    updateSyncUI();
+    if (dirty) { setModalMsg('设置已保存。本页有未保存的改动，未自动拉取远端。', 'ok'); return; }
+    pullRemote(false);
+    setModalMsg('设置已保存在当前浏览器，正在拉取远端内容；建议点「测试连接」验证权限。', 'ok');
+  }
+  function clearCfg() {
+    if (!confirm('确定清除本机保存的仓库设置和令牌吗？已发布的数据不会受影响。')) return;
+    try { localStorage.removeItem(CFG_KEY); } catch (e) {}
+    cfg = null; baseSha = null;
+    el('cfg-token').value = '';
+    updateSyncUI();
+    setModalMsg('已清除本机凭据，刷新页面将从仓库静态文件读取。', 'ok');
+  }
+  async function testConn() {
+    var c = readCfgForm();
+    if (!c.owner || !c.repo || !c.token) { setModalMsg('请先填完整设置。', 'err'); return; }
+    setModalMsg('正在测试…', '');
+    try {
+      var remote = await ghGet(c);
+      setModalMsg('连接正常：' + c.owner + '/' + c.repo + ' · ' + c.branch +
+        '，远端有 ' + remote.entries.length + ' 条记录，令牌具备读取权限。', 'ok');
+    } catch (e) { setModalMsg(e.message || '连接失败', 'err'); }
+  }
+  async function pullRemote(showMsg) {
+    if (!cfg || !cfg.token) { if (showMsg) setModalMsg('请先保存设置。', 'err'); return false; }
+    try {
+      var remote = await ghGet(cfg);
+      entries = remote.entries.map(normalize);
+      baseSha = remote.sha;
+      clearDirty();
+      renderAll();
+      if (showMsg) setModalMsg('已拉取远端最新内容，共 ' + entries.length + ' 条记录。', 'ok');
+      else toast('已从 GitHub 拉取最新记录');
+      return true;
+    } catch (e) {
+      if (showMsg) setModalMsg(e.message || '拉取失败', 'err');
+      return false;
+    }
+  }
+  async function pushToGitHub() {
+    if (!cfg || !cfg.token) {
+      openModal();
+      setModalMsg('先填好所有者、仓库名和令牌，再点「保存设置」。', '');
+      return;
+    }
+    if (syncing) return;
+    syncing = true;
+    updateSyncUI();
+    el('btn-push').textContent = '保存中…';
+    try {
+      var remote = await ghGet(cfg);
+      if (remote.sha && (baseSha === null || remote.sha !== baseSha)) {
+        throw new Error('远端已有新提交（或本页不是从远端加载的），请先点「同步设置 → 拉取远端最新」再保存，避免覆盖');
+      }
+      var text = JSON.stringify(exportPayload(), null, 2) + '\n';
+      var body = {
+        message: '更新投资记录 ' + new Date().toLocaleString('zh-CN', { hour12: false }),
+        content: b64encode(text), branch: cfg.branch
+      };
+      if (remote.sha) body.sha = remote.sha;
+      var r = await fetch(apiBase(cfg), { method: 'PUT', headers: apiHeaders(cfg, true), body: JSON.stringify(body) });
+      var j = await r.json().catch(function () { return null; });
+      if (!r.ok) throw new Error(ghError(r, j));
+      baseSha = (j.content && j.content.sha) || null;
+      clearDirty();
+      var sha = ((j.commit && j.commit.sha) || '').slice(0, 7);
+      toast('已提交到 GitHub' + (sha ? '（' + sha + '）' : '') + '，Pages 稍后更新');
+    } catch (e) {
+      toast(e.message || '保存失败', true);
+    } finally {
+      syncing = false;
+      el('btn-push').textContent = '保存到 GitHub';
+      updateSyncUI();
+    }
   }
 
   async function boot() {
-    try {
-      var r = await fetch('data/entries.json', { cache: 'no-store' });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      var j = await r.json();
-      entries = Array.isArray(j) ? j.map(normalize) : [];
-    } catch (e) {
-      el('entries').innerHTML = '<div class="empty">读取 data/entries.json 失败，请确认文件存在且 Pages 已构建完成，然后强制刷新。</div>';
-      renderAll();
-      return;
+    cfg = loadCfg();
+    var loaded = false;
+    if (cfg && cfg.token) {
+      try {
+        var remote = await ghGet(cfg);
+        entries = remote.entries.map(normalize);
+        baseSha = remote.sha;
+        loaded = true;
+      } catch (e) { /* 令牌异常时静默回退到仓库静态文件 */ }
+    }
+    if (!loaded) {
+      try {
+        var r = await fetch('data/entries.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var j = await r.json();
+        entries = Array.isArray(j) ? j.map(normalize) : [];
+      } catch (e) {
+        el('entries').innerHTML = '<div class="empty">读取 data/entries.json 失败，请确认文件存在且 Pages 已构建完成，然后强制刷新。</div>';
+      }
     }
     renderAll();
+    updateSyncUI();
   }
 
   function computeStats(list) {
@@ -457,24 +684,24 @@
         return r;
       });
       if (!found) { toast('未找到要更新的记录', true); return; }
-      toast('已在本页更新，请下载 entries.json 并提交');
+      toast('已在本页更新，点右上角「保存到 GitHub」提交');
     } else {
       entries.push(obj);
-      toast('已加入本页，请下载 entries.json 并提交');
+      toast('已加入本页，点右上角「保存到 GitHub」提交');
     }
     markDirty();
     resetForm();
     renderAll();
   }
   function handleDelete(id) {
-    if (!confirm('确定删除这条记录吗？删除后需导出并提交才会在公开页面生效。')) return;
+    if (!confirm('确定删除这条记录吗？删除后需点「保存到 GitHub」才会在公开页面生效。')) return;
     var before = entries.length;
     entries = entries.filter(function (r) { return String(r.id) !== String(id); });
     if (entries.length === before) { toast('未找到该记录', true); return; }
     if (String(editingId) === String(id)) resetForm();
     markDirty();
     renderAll();
-    toast('已在本页删除，请下载 entries.json 并提交');
+    toast('已在本页删除，点右上角「保存到 GitHub」提交');
   }
   function downloadJSON() {
     var text = JSON.stringify(exportPayload(), null, 2) + '\n';
@@ -487,8 +714,7 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    clearDirty();
-    toast('已下载，覆盖 data/entries.json 后提交到仓库');
+    toast('已下载；覆盖并提交后，可用「拉取远端最新」刷新本页状态');
   }
   function copyOne() {
     var text = JSON.stringify(formObject(), null, 2);
@@ -503,6 +729,24 @@
       navigator.clipboard.writeText(text).then(function () { toast('已复制这条记录的 JSON'); }, fallback);
     } else { fallback(); }
   }
+
+  el('btn-settings').addEventListener('click', openModal);
+  el('btn-push').addEventListener('click', pushToGitHub);
+  el('btn-cfg-close').addEventListener('click', closeModal);
+  el('btn-cfg-save').addEventListener('click', saveCfg);
+  el('btn-test').addEventListener('click', testConn);
+  el('btn-pull').addEventListener('click', function () { pullRemote(true); });
+  el('btn-cfg-clear').addEventListener('click', clearCfg);
+  el('btn-token-toggle').addEventListener('click', function () {
+    var t = el('cfg-token');
+    var show = t.type === 'password';
+    t.type = show ? 'text' : 'password';
+    el('btn-token-toggle').textContent = show ? '隐藏' : '显示';
+  });
+  el('modal').addEventListener('click', function (e) { if (e.target === el('modal')) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !el('modal').hidden) closeModal();
+  });
 
   el('entry-form').addEventListener('submit', handleSubmit);
   el('btn-reset').addEventListener('click', resetForm);
